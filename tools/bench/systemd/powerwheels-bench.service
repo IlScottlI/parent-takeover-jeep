@@ -1,0 +1,17 @@
+# The bench service on the Jeep's on-board host (Feature 010 D20): starts at power-on, waits for B1 and the
+# CrowPanel on USB, and restarts if it stops. Install: sudo bash tools/bench/systemd/install.sh, which fills in
+# @USER@ (the account that owns the checkout) and @REPO@ (the checkout's path).
+[Unit]
+Description=Power Wheels bench service (B1 <-> CrowPanel)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@REPO@
+ExecStart=/bin/bash tools/bench/bench.sh run
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

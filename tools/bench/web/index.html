@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>Steering Bench</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="badge bench">BENCH ONLY</span>
+    <h1>Steering sensor bench</h1>
+  </div>
+  <div class="chips">
+    <span id="link" class="chip dim">CONNECTING</span>
+    <span id="mode" class="chip dim">READ-ONLY</span>
+    <button id="modeBtn" class="btn small">Enter bench commissioning</button>
+  </div>
+</header>
+<p class="notice" id="notice">Bench only. No actuators are connected; calibration does not enable steering. Positions are percent of calibrated range, not degrees.</p>
+<div id="lost" class="lost" hidden>CONNECTION LOST to the bench service: values are cleared until it reconnects.</div>
+
+<main class="grid">
+  <section class="card" id="upperCard">
+    <div class="card-head">
+      <div><h2>Upper steering sensor</h2><div class="sub">Steering wheel, requested</div></div>
+      <span class="status" id="u-status">--</span>
+    </div>
+    <div class="pos-row">
+      <div class="pos" id="u-pos">--</div>
+      <div class="pos-src" id="u-src"></div>
+    </div>
+    <div class="bar"><span class="bar-l">L</span><div class="track"><div class="center"></div><div class="fill" id="u-fill"></div></div><span class="bar-r">R</span></div>
+    <dl class="vals">
+      <div><dt>Raw ADC</dt><dd id="u-raw">--</dd></div>
+      <div><dt>Voltage</dt><dd id="u-mv">--</dd></div>
+      <div><dt>Filtered (0.5 s)</dt><dd id="u-filt">--</dd></div>
+      <div><dt>Stability</dt><dd id="u-stab">--</dd></div>
+      <div><dt>Signal</dt><dd id="u-band">--</dd></div>
+      <div><dt>Raw noise p-p</dt><dd id="u-noise">--</dd></div>
+    </dl>
+    <div class="ident" id="u-ident"></div>
+  </section>
+
+  <section class="card" id="lowerCard">
+    <div class="card-head">
+      <div><h2>Lower steering sensor</h2><div class="sub">Tie rod / linkage, actual</div></div>
+      <span class="status" id="l-status">--</span>
+    </div>
+    <div class="pos-row"><div class="pos small" id="l-pos">--</div><div class="pos-src" id="l-src"></div></div>
+    <div class="ident" id="l-ident"></div>
+  </section>
+
+  <section class="card wide" id="calCard">
+    <div class="card-head">
+      <div><h2>Calibration</h2><div class="sub" id="c-who">Read-only</div></div>
+      <div class="seg" role="tablist">
+        <button class="segbtn on" data-sensor="upper">Upper</button>
+        <button class="segbtn" data-sensor="lower">Lower</button>
+      </div>
+    </div>
+    <p class="guide" id="c-guide">--</p>
+    <div class="caps">
+      <button class="cap" data-point="L"><span class="cap-name">FULL LEFT</span><span class="cap-val" id="cap-L">--</span></button>
+      <button class="cap" data-point="C"><span class="cap-name">CENTER</span><span class="cap-val" id="cap-C">--</span></button>
+      <button class="cap" data-point="R"><span class="cap-name">FULL RIGHT</span><span class="cap-val" id="cap-R">--</span></button>
+    </div>
+    <ul class="rules" id="c-rules"></ul>
+    <div class="actions">
+      <button class="btn save" data-cmd="SAVE">SAVE CALIBRATION</button>
+      <button class="btn" data-cmd="RESTART">START OVER</button>
+      <button class="btn" data-cmd="CANCEL">CANCEL DRAFT</button>
+      <button class="btn danger" data-cmd="CLEAR">CLEAR SAVED</button>
+    </div>
+    <p class="feedback" id="c-feedback" aria-live="polite"></p>
+    <p class="readonly-note" id="c-ro">Read-only. Enter bench commissioning mode to calibrate. Only one interface at a time can calibrate.</p>
+  </section>
+
+  <section class="card wide" id="cmpCard">
+    <div class="card-head"><div><h2>Requested vs actual</h2><div class="sub">Saved calibrations only; percent of calibrated range, not degrees</div></div></div>
+    <div class="cmp">
+      <div><div class="k">Requested</div><div class="v" id="cmp-req">--</div><div class="why" id="cmp-req-why"></div></div>
+      <div><div class="k">Actual</div><div class="v" id="cmp-act">--</div><div class="why" id="cmp-act-why"></div></div>
+      <div><div class="k">Steering error</div><div class="v" id="cmp-err">--</div><div class="why" id="cmp-err-why"></div></div>
+    </div>
+    <div class="bar labeled"><span class="bar-l">Req</span><div class="track"><div class="center"></div><div class="fill" id="cmp-req-fill"></div></div></div>
+    <div class="bar labeled"><span class="bar-l">Act</span><div class="track"><div class="center"></div><div class="fill act" id="cmp-act-fill"></div></div></div>
+    <p class="sub">Steering actuation: NOT ENABLED. No actuator is connected on this bench.</p>
+  </section>
+
+  <section class="card" id="modCard">
+    <div class="card-head"><div><h2>Modules</h2><div class="sub">Communication diagnostics</div></div></div>
+    <div id="modules"></div>
+  </section>
+
+  <section class="card" id="actCard">
+    <div class="card-head"><div><h2>Activity</h2><div class="sub">Requests from every interface, newest first</div></div></div>
+    <ol class="activity" id="activity"></ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <label>This device's name <input id="devName" maxlength="24" autocomplete="off"></label>
+  <span id="foot-info"></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

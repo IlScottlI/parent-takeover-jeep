@@ -1,0 +1,18 @@
+# Claude Code, personal to each machine
+.claude/settings.local.json
+.claude/worktrees/
+
+# Secrets never belong in the repository
+.env
+.env.*
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/

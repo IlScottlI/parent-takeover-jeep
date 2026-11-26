@@ -1,0 +1,2 @@
+# RoboClaw 2x30A USB port (Basicmicro 03eb:2404): give the logged-in user access without setfacl.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="03eb", ATTRS{idProduct}=="2404", TAG+="uaccess"

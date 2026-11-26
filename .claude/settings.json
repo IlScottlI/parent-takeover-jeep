@@ -1,0 +1,57 @@
+{
+  "extraKnownMarketplaces": {
+    "spec-driven-development-skills": {
+      "source": {
+        "source": "github",
+        "repo": "IlScottlI/spec-driven-development-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "spec-driven-development@spec-driven-development-skills": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(bash tools/ci.sh *)",
+      "Bash(bash tools/doctor.sh *)",
+      "Bash(python3 tools/check_record.py *)",
+      "Bash(python3 -m unittest *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-status.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-git.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
